@@ -6,17 +6,17 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
+import weatherbot.command.CommandRouter;
 
 public class WeatherBot implements LongPollingSingleThreadUpdateConsumer {
-    private static final String START_COMMAND = "/start";
-    private static final String WELCOME_TEXT = "Привет! Я бот погоды. Скоро научусь показывать погоду в любом городе.";
-    private static final String UNKNOWN_TEXT = "Пока я понимаю только команду /start.";
-    private static final String TEXT_ONLY_TEXT = "Я понимаю только текст.";
+    private static final String TEXT_ONLY_TEXT = "Я понимаю только текст. Список команд: /help";
 
     private final TelegramClient telegramClient;
+    private final CommandRouter router;
 
-    public WeatherBot(String token) {
+    public WeatherBot(String token, CommandRouter router) {
         this.telegramClient = new OkHttpTelegramClient(token);
+        this.router = router;
     }
 
     @Override
@@ -29,8 +29,7 @@ public class WeatherBot implements LongPollingSingleThreadUpdateConsumer {
             send(chatId, TEXT_ONLY_TEXT);
             return;
         }
-        String text = update.getMessage().getText().trim();
-        send(chatId, START_COMMAND.equals(text) ? WELCOME_TEXT : UNKNOWN_TEXT);
+        send(chatId, router.handle(chatId, update.getMessage().getText()));
     }
 
     private void send(long chatId, String text) {
